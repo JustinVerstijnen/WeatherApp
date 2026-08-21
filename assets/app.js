@@ -119,7 +119,8 @@
   }
 
   function weatherClass(code) {
-    if ([0, 1].includes(code)) return "sunny";
+    if (code === 0) return "sunny";
+    if ([1, 2].includes(code)) return "partly";
     if ([45, 48].includes(code)) return "fog";
     if ([71, 73, 75, 77, 85, 86].includes(code)) return "snow";
     if (code >= 95) return "storm";
