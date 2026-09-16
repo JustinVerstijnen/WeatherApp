@@ -3,6 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#eef8ff" />
     <title>Het weer in Vollenhove</title>
     <meta
       name="description"
@@ -22,13 +23,19 @@
     <main class="app-shell">
       <section class="hero-section" aria-labelledby="page-title">
         <div class="hero-copy">
-          <p class="eyebrow">Actueel weer</p>
+          <div class="eyebrow-row">
+            <span class="eyebrow-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24"><path d="M12 21s6-5.1 6-11a6 6 0 1 0-12 0c0 5.9 6 11 6 11Z"/><circle cx="12" cy="10" r="2.3"/></svg>
+            </span>
+            <p class="eyebrow">Actueel weer</p>
+          </div>
           <h1 id="page-title">Vollenhove</h1>
           <p class="updated" id="updated">Weerdata laden...</p>
         </div>
+
         <div class="current-weather" id="current-weather" aria-live="polite">
-          <span class="weather-icon cloudy" id="current-icon" role="img" aria-label="Weerbeeld"></span>
-          <div>
+          <span class="weather-icon-wrap weather-icon-current" id="current-icon" role="img" aria-label="Weerbeeld"></span>
+          <div class="current-weather-copy">
             <strong id="current-temp">--&deg;C</strong>
             <span id="current-label">Laden</span>
           </div>
@@ -37,7 +44,13 @@
 
       <section class="metric-grid" aria-label="Belangrijkste weerwaarden">
         <article class="metric-card">
-          <span class="metric-icon thermo-icon" aria-hidden="true"></span>
+          <span class="metric-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24">
+              <path d="M14 14.8V5a4 4 0 0 0-8 0v9.8a6 6 0 1 0 8 0Z"/>
+              <path d="M10 12V5"/>
+              <circle cx="10" cy="17" r="2.2"/>
+            </svg>
+          </span>
           <div>
             <p>Minimum / maximum</p>
             <strong id="min-max">--&deg;C - --&deg;C</strong>
@@ -46,7 +59,14 @@
         </article>
 
         <article class="metric-card">
-          <span class="metric-icon pressure-icon" aria-hidden="true"></span>
+          <span class="metric-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24">
+              <circle cx="12" cy="12" r="8"/>
+              <path d="M12 12l3.2-3.2"/>
+              <path d="M8.5 7.7l-1.2-1.2M15.5 7.7l1.2-1.2M12 6V4"/>
+              <circle cx="12" cy="12" r="1.2" class="icon-fill"/>
+            </svg>
+          </span>
           <div>
             <p>Luchtdruk</p>
             <strong id="pressure">-- hPa</strong>
@@ -55,7 +75,13 @@
         </article>
 
         <article class="metric-card">
-          <span class="metric-icon wind-icon" aria-hidden="true"></span>
+          <span class="metric-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24">
+              <path d="M4 8h9.5a2.5 2.5 0 1 0-2.4-3.2"/>
+              <path d="M4 12h13.5a2.5 2.5 0 1 1-2.4 3.2"/>
+              <path d="M4 16h5"/>
+            </svg>
+          </span>
           <div>
             <p>Wind</p>
             <strong id="wind-direction">--</strong>
@@ -66,9 +92,14 @@
 
       <section class="rain-section" aria-labelledby="rain-title">
         <div class="section-heading">
-          <div>
-            <p class="eyebrow">Neerslag</p>
-            <h2 id="rain-title">Laatste en komende 2 uur</h2>
+          <div class="section-heading-copy">
+            <span class="section-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24"><path d="M12 3.5s5 5.6 5 10a5 5 0 0 1-10 0c0-4.4 5-10 5-10Z"/><path d="M9.5 14.5a2.8 2.8 0 0 0 2.7 2.1"/></svg>
+            </span>
+            <div>
+              <p class="eyebrow">Neerslag</p>
+              <h2 id="rain-title">Laatste en komende 2 uur</h2>
+            </div>
           </div>
           <span class="rain-pill" id="rain-pill">Laden</span>
         </div>
@@ -93,15 +124,23 @@
 
       <section class="forecast-section" aria-labelledby="forecast-title">
         <div class="section-heading">
-          <div>
-            <p class="eyebrow">Voorspelling</p>
-            <h2 id="forecast-title">Komende 3 dagen</h2>
+          <div class="section-heading-copy">
+            <span class="section-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24"><rect x="4" y="5.5" width="16" height="14" rx="3"/><path d="M8 3.5v4M16 3.5v4M4 9.5h16"/><path d="M8 13h3M8 16h6"/></svg>
+            </span>
+            <div>
+              <p class="eyebrow">Voorspelling</p>
+              <h2 id="forecast-title">Komende 3 dagen</h2>
+            </div>
           </div>
         </div>
         <div class="forecast-grid" id="forecast-grid"></div>
       </section>
 
       <section class="status-panel is-hidden" id="error-panel" aria-live="assertive">
+        <span class="status-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><path d="M12 3.5 21 20H3L12 3.5Z"/><path d="M12 9v5M12 17.3v.2"/></svg>
+        </span>
         <h2>Weerdata kon niet worden opgehaald</h2>
         <p>Probeer de pagina later opnieuw te openen.</p>
       </section>

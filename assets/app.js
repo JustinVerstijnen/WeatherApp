@@ -50,7 +50,7 @@
       past_hours: "48",
       forecast_days: "4",
       current:
-        "temperature_2m,dew_point_2m,precipitation,weather_code,pressure_msl,wind_speed_10m,wind_direction_10m",
+        "temperature_2m,dew_point_2m,precipitation,weather_code,is_day,pressure_msl,wind_speed_10m,wind_direction_10m",
       minutely_15: "precipitation",
       hourly:
         "temperature_2m,dew_point_2m,precipitation,pressure_msl,wind_speed_10m,wind_direction_10m,weather_code",
@@ -118,14 +118,38 @@
     return "Droog";
   }
 
-  function weatherClass(code) {
-    if (code === 0) return "sunny";
-    if ([1, 2].includes(code)) return "partly";
+  function weatherIconName(code, isDay = 1) {
+    const night = Number(isDay) === 0;
+    if (code === 0) return night ? "moon" : "sun";
+    if ([1, 2].includes(code)) return night ? "partly-night" : "partly";
+    if (code === 3) return "cloud";
     if ([45, 48].includes(code)) return "fog";
     if ([71, 73, 75, 77, 85, 86].includes(code)) return "snow";
     if (code >= 95) return "storm";
     if (code >= 51) return "rain";
-    return "cloudy";
+    return "cloud";
+  }
+
+  function weatherIconSvg(name) {
+    const sun = `
+      <circle class="wx-sun" cx="12" cy="12" r="4.2"></circle>
+      <path class="wx-sun-ray" d="M12 2.4v2.1M12 19.5v2.1M2.4 12h2.1M19.5 12h2.1M5.2 5.2l1.5 1.5M17.3 17.3l1.5 1.5M18.8 5.2l-1.5 1.5M6.7 17.3l-1.5 1.5"></path>`;
+    const moon = `<path class="wx-moon" d="M18.2 15.9A7.2 7.2 0 0 1 8.1 5.8 7.4 7.4 0 1 0 18.2 15.9Z"></path>`;
+    const cloud = `<path class="wx-cloud" d="M6.1 18.2h11.4a4.1 4.1 0 0 0 .2-8.2 6 6 0 0 0-11.4 1.9 3.2 3.2 0 0 0-.2 6.3Z"></path>`;
+
+    const icons = {
+      sun,
+      moon,
+      cloud,
+      partly: `${sun}<path class="wx-cloud" d="M7.1 19h10.7a3.8 3.8 0 0 0 .2-7.6 5.5 5.5 0 0 0-10.5 1.8A2.9 2.9 0 0 0 7.1 19Z"></path>`,
+      "partly-night": `${moon}<path class="wx-cloud" d="M7.1 19h10.7a3.8 3.8 0 0 0 .2-7.6 5.5 5.5 0 0 0-10.5 1.8A2.9 2.9 0 0 0 7.1 19Z"></path>`,
+      rain: `${cloud}<path class="wx-detail" d="M8 20.2l-.8 1.4M12.2 20.2l-.8 1.4M16.4 20.2l-.8 1.4"></path>`,
+      snow: `${cloud}<circle class="wx-snow" cx="8" cy="21" r=".8"></circle><circle class="wx-snow" cx="12.2" cy="20.3" r=".8"></circle><circle class="wx-snow" cx="16.4" cy="21" r=".8"></circle>`,
+      fog: `${cloud}<path class="wx-fog" d="M5.2 20h13.6M7.2 22h9.6"></path>`,
+      storm: `${cloud}<path class="wx-lightning" d="m13.2 18-2.6 4.1h2.3l-1.1 3.1 4-4.8h-2.5l1.4-2.4Z"></path>`,
+    };
+
+    return `<svg class="weather-icon-svg" viewBox="0 0 24 26" aria-hidden="true" focusable="false">${icons[name] || icons.cloud}</svg>`;
   }
 
   function buildFiveMinuteRainPoints(series) {
@@ -152,9 +176,10 @@
       .reduce((total, point) => total + point.amount, 0);
   }
 
-  function setWeatherIcon(target, code, label) {
-    target.className = "weather-icon " + weatherClass(code);
+  function setWeatherIcon(target, code, label, isDay = 1) {
+    target.className = "weather-icon-wrap weather-icon-current";
     target.setAttribute("aria-label", label);
+    target.innerHTML = weatherIconSvg(weatherIconName(code, isDay));
   }
 
   function renderRainChart(points, currentTime) {
@@ -164,7 +189,7 @@
     const padding = { top: 18, right: 28, bottom: 30, left: 72 };
     const plotWidth = chartWidth - padding.left - padding.right;
     const plotHeight = chartHeight - padding.top - padding.bottom;
-    const maxRain = Math.max(1.8, ...points.map((point) => point.intensity));
+    const maxRain = Math.max(2.5, ...points.map((point) => point.intensity));
     const currentIndex = points.findIndex((point) => point.time === currentTime);
     let activeIndex = Math.max(currentIndex, 0);
 
@@ -183,6 +208,12 @@
 
     target.innerHTML = `
       <svg viewBox="0 0 ${chartWidth} ${chartHeight}" role="img">
+        <defs>
+          <linearGradient id="rainGradient" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#1683d8" stop-opacity="0.48"></stop>
+            <stop offset="100%" stop-color="#21b5c9" stop-opacity="0.05"></stop>
+          </linearGradient>
+        </defs>
         <title>Neerslag rond nu in Vollenhove</title>
         <desc>De grafiek toont neerslag per vijf minuten.</desc>
         ${[0.25, 1, 2.5]
@@ -255,7 +286,7 @@
               <strong>${date.slice(8, 10)}-${date.slice(5, 7)}</strong>
             </div>
             <div class="forecast-icon-box">
-              <span class="weather-icon ${weatherClass(code)}" role="img" aria-label="${weatherLabels[code] || "Weerbeeld"}"></span>
+              <span class="weather-icon-wrap" role="img" aria-label="${weatherLabels[code] || "Weerbeeld"}">${weatherIconSvg(weatherIconName(code, 1))}</span>
             </div>
             <dl>
               <div><dt>Temperatuur</dt><dd>${formatNumber(data.daily.temperature_2m_min[index], 0)}&deg; / ${formatNumber(
@@ -284,7 +315,7 @@
     element("updated").textContent = "Bijgewerkt om " + timeLabel(current.time) + " lokale tijd";
     element("current-temp").innerHTML = formatNumber(current.temperature_2m, 1) + "&deg;C";
     element("current-label").textContent = label;
-    setWeatherIcon(element("current-icon"), current.weather_code, label);
+    setWeatherIcon(element("current-icon"), current.weather_code, label, current.is_day);
     element("min-max").innerHTML =
       formatNumber(data.daily.temperature_2m_min[todayIndex], 1) + "&deg;C - " + formatNumber(data.daily.temperature_2m_max[todayIndex], 1) + "&deg;C";
     element("dew-point").innerHTML = "Dauwpunt " + formatNumber(current.dew_point_2m, 1) + "&deg;C";
