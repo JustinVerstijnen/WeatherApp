@@ -188,14 +188,14 @@
 
     const safeWind = Math.max(0, Number(windKmh) || 0);
     const normalized = Math.min(safeWind, 80) / 80;
-    const duration = 3.4 - normalized * 2.45;
-    const swayDuration = duration;
-    const rippleDuration = Math.max(0.75, duration * 0.72);
-    const wave = 2.2 + normalized * 10.5;
-    const lift = 0.6 + normalized * 3.3;
-    const tail = 1.5 + normalized * 7.5;
-    const depth = 7 + normalized * 16;
-    const fold = 0.14 + normalized * 0.18;
+    const duration = 3.1 - normalized * 1.8;
+    const swayDuration = 3.7 - normalized * 2.1;
+    const rippleDuration = Math.max(0.85, duration * 0.78);
+    const wave = 2.4 + normalized * 7.2;
+    const lift = 0.5 + normalized * 2.3;
+    const tail = 2 + normalized * 5.5;
+    const depth = 8 + normalized * 10;
+    const fold = 0.10 + normalized * 0.12;
 
     flag.style.setProperty("--flag-duration", duration.toFixed(2) + "s");
     flag.style.setProperty("--flag-sway-duration", swayDuration.toFixed(2) + "s");
