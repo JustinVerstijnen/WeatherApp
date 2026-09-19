@@ -45,8 +45,8 @@
       latitude: String(location.latitude),
       longitude: String(location.longitude),
       timezone: location.timezone,
-      past_minutely_15: "8",
-      forecast_minutely_15: "8",
+      past_minutely_15: "2",
+      forecast_minutely_15: "13",
       past_hours: "48",
       forecast_days: "4",
       current:
@@ -155,7 +155,7 @@
   function buildFiveMinuteRainPoints(series) {
     return (series.time || []).flatMap((time, index) => {
       const amountPerFiveMinutes = ((series.precipitation || [])[index] || 0) / 3;
-      return [0, 5, 10].map((offset) => {
+      return [-10, -5, 0].map((offset) => {
         const pointTime = addMinutes(time, offset);
         return {
           time: pointTime,
@@ -182,6 +182,38 @@
     target.innerHTML = weatherIconSvg(weatherIconName(code, isDay));
   }
 
+  function updateWindFlag(windKmh) {
+    const flag = element("wind-flag");
+    if (!flag) return;
+
+    const safeWind = Math.max(0, Number(windKmh) || 0);
+    const normalized = Math.min(safeWind, 80) / 80;
+    const duration = 2.6 - normalized * 2.05;
+    const wave = 2 + normalized * 9;
+    const lift = 0.5 + normalized * 2.5;
+
+    flag.style.setProperty("--flag-duration", duration.toFixed(2) + "s");
+    flag.style.setProperty("--flag-wave", wave.toFixed(1) + "deg");
+    flag.style.setProperty("--flag-wave-negative", (-wave).toFixed(1) + "deg");
+    flag.style.setProperty("--flag-lift", lift.toFixed(1) + "px");
+    flag.classList.toggle("is-calm", safeWind < 1);
+    flag.setAttribute(
+      "aria-label",
+      "Vlag van Vollenhove; animatiesnelheid gebaseerd op " + formatNumber(safeWind, 1) + " kilometer per uur wind",
+    );
+  }
+
+  function selectRainWindow(points, currentTime) {
+    const currentMs = parseTime(currentTime);
+    const start = currentMs - 15 * 60 * 1000;
+    const end = currentMs + 3 * 60 * 60 * 1000;
+
+    return points.filter((point) => {
+      const pointMs = parseTime(point.time);
+      return pointMs > start && pointMs <= end;
+    });
+  }
+
   function renderRainChart(points, currentTime) {
     const target = element("rain-chart");
     const chartWidth = 720;
@@ -190,12 +222,18 @@
     const plotWidth = chartWidth - padding.left - padding.right;
     const plotHeight = chartHeight - padding.top - padding.bottom;
     const maxRain = Math.max(2.5, ...points.map((point) => point.intensity));
-    const currentIndex = points.findIndex((point) => point.time === currentTime);
+    const currentMs = parseTime(currentTime);
+    const currentIndex = points.reduce((nearestIndex, point, index) => {
+      if (nearestIndex === -1) return index;
+      const nearestDistance = Math.abs(parseTime(points[nearestIndex].time) - currentMs);
+      const pointDistance = Math.abs(parseTime(point.time) - currentMs);
+      return pointDistance < nearestDistance ? index : nearestIndex;
+    }, -1);
     let activeIndex = Math.max(currentIndex, 0);
 
     const xForIndex = (index) => padding.left + (index / Math.max(points.length - 1, 1)) * plotWidth;
     const yForIntensity = (intensity) => padding.top + plotHeight - (intensity / maxRain) * plotHeight;
-    const nowX = currentIndex >= 0 ? xForIndex(currentIndex) : padding.left + plotWidth / 2;
+    const nowX = currentIndex >= 0 ? xForIndex(currentIndex) : padding.left;
     const path = points
       .map((point, index) => {
         const x = xForIndex(index);
@@ -214,8 +252,8 @@
             <stop offset="100%" stop-color="#21b5c9" stop-opacity="0.05"></stop>
           </linearGradient>
         </defs>
-        <title>Neerslag rond nu in Vollenhove</title>
-        <desc>De grafiek toont neerslag per vijf minuten.</desc>
+        <title>Neerslag van de laatste 15 minuten en komende 3 uur in Vollenhove</title>
+        <desc>De grafiek toont neerslag per vijf minuten, vanaf 15 minuten geleden tot 3 uur vooruit.</desc>
         ${[0.25, 1, 2.5]
           .map((level) => {
             const y = padding.top + plotHeight - (level / maxRain) * plotHeight;
@@ -306,13 +344,14 @@
   function renderWeather(data) {
     const current = data.current;
     const points = buildFiveMinuteRainPoints(data.minutely_15);
+    const rainChartPoints = selectRainWindow(points, current.time);
     const currentMs = parseTime(current.time);
     const todayIndex = Math.max(0, data.daily.time.findIndex((date) => current.time.startsWith(date)));
     const label = weatherLabels[current.weather_code] || "Weerbeeld";
     const windDegrees = roundTenth(current.wind_direction_10m);
     const windKmh = current.wind_speed_10m;
 
-    element("updated").textContent = "Bijgewerkt om " + timeLabel(current.time) + " lokale tijd";
+    element("updated").textContent = "Bijgewerkt om " + timeLabel(current.time) + " Vollenhove tijd";
     element("current-temp").innerHTML = formatNumber(current.temperature_2m, 1) + "&deg;C";
     element("current-label").textContent = label;
     setWeatherIcon(element("current-icon"), current.weather_code, label, current.is_day);
@@ -323,11 +362,12 @@
     element("wind-direction").innerHTML = windCompass(current.wind_direction_10m) + " " + windDegrees + "&deg;";
     element("wind-speed").textContent =
       formatNumber(knotsFromKmh(windKmh), 1) + " kts - " + beaufortFromKmh(windKmh) + " bft - " + formatNumber(windKmh, 1) + " km/u";
+    updateWindFlag(windKmh);
     element("rain-pill").textContent = rainIntensity(current.precipitation);
-    element("rain-last").textContent = formatNumber(sumBetween(points, currentMs - 2 * 60 * 60 * 1000, currentMs), 2) + " mm";
-    element("rain-next").textContent = formatNumber(sumBetween(points, currentMs, currentMs + 2 * 60 * 60 * 1000), 2) + " mm";
+    element("rain-last").textContent = formatNumber(sumBetween(points, currentMs - 15 * 60 * 1000, currentMs), 2) + " mm";
+    element("rain-next").textContent = formatNumber(sumBetween(points, currentMs, currentMs + 3 * 60 * 60 * 1000), 2) + " mm";
     element("rain-day").textContent = formatNumber(data.daily.precipitation_sum[todayIndex] || 0, 1) + " mm";
-    renderRainChart(points, current.time);
+    renderRainChart(rainChartPoints, current.time);
     renderForecast(data, todayIndex);
   }
 

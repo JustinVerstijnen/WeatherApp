@@ -74,7 +74,7 @@
           </div>
         </article>
 
-        <article class="metric-card">
+        <article class="metric-card wind-card">
           <span class="metric-icon" aria-hidden="true">
             <svg viewBox="0 0 24 24">
               <path d="M4 8h9.5a2.5 2.5 0 1 0-2.4-3.2"/>
@@ -82,10 +82,16 @@
               <path d="M4 16h5"/>
             </svg>
           </span>
-          <div>
+          <div class="wind-card-copy">
             <p>Wind</p>
             <strong id="wind-direction">--</strong>
             <span id="wind-speed">-- kts - -- bft - -- km/u</span>
+          </div>
+          <div class="wind-flag" id="wind-flag" aria-label="Vlag van Vollenhove; beweging volgt de windsnelheid" role="img">
+            <span class="flag-pole" aria-hidden="true"></span>
+            <span class="flag-cloth" aria-hidden="true">
+              <img src="assets/vlag-vollenhove.svg" alt="" />
+            </span>
           </div>
         </article>
       </section>
@@ -98,7 +104,7 @@
             </span>
             <div>
               <p class="eyebrow">Neerslag</p>
-              <h2 id="rain-title">Laatste en komende 2 uur</h2>
+              <h2 id="rain-title">Komende 3 uur</h2>
             </div>
           </div>
           <span class="rain-pill" id="rain-pill">Laden</span>
@@ -108,11 +114,11 @@
 
         <div class="rain-summary" aria-label="Neerslag samenvatting">
           <article>
-            <p>Laatste 2 uur</p>
+            <p>Laatste 15 minuten</p>
             <strong id="rain-last">-- mm</strong>
           </article>
           <article>
-            <p>Komende 2 uur</p>
+            <p>Komende 3 uur</p>
             <strong id="rain-next">-- mm</strong>
           </article>
           <article>

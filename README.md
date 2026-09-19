@@ -10,6 +10,7 @@ Een simpele statische website voor het weer in Vollenhove.
 - `assets/vollenhove-background.png`
 - `assets/og.png`
 - `assets/favicon.svg`
+- `assets/vlag-vollenhove.svg`
 
 ## Lokaal openen
 

@@ -319,6 +319,113 @@ dt {
   stroke: none;
 }
 
+.wind-card {
+  position: relative;
+}
+
+.wind-card-copy {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.wind-card-copy #wind-speed {
+  display: block;
+  line-height: 1.35;
+}
+
+.wind-flag {
+  --flag-duration: 1.4s;
+  --flag-wave: 6deg;
+  --flag-wave-negative: -6deg;
+  --flag-lift: 1.5px;
+  position: relative;
+  display: flex;
+  flex: 0 0 92px;
+  align-items: flex-start;
+  width: 92px;
+  height: 64px;
+  margin-left: auto;
+  perspective: 180px;
+}
+
+.flag-pole {
+  position: relative;
+  z-index: 2;
+  width: 3px;
+  height: 63px;
+  flex: 0 0 3px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #9eb3c4, #eef5f9 48%, #809aad);
+  box-shadow: 0 1px 3px rgba(16, 42, 67, 0.22);
+}
+
+.flag-pole::before {
+  content: "";
+  position: absolute;
+  top: -3px;
+  left: 50%;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #dce8ef;
+  box-shadow: 0 1px 2px rgba(16, 42, 67, 0.2);
+  transform: translateX(-50%);
+}
+
+.flag-cloth {
+  position: relative;
+  display: block !important;
+  width: 86px;
+  height: 57px;
+  overflow: hidden;
+  border-radius: 1px 4px 4px 1px;
+  box-shadow: 0 7px 14px rgba(16, 42, 67, 0.16);
+  transform-origin: left center;
+  backface-visibility: visible;
+  animation: flag-flutter var(--flag-duration) ease-in-out infinite;
+}
+
+.flag-cloth::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(90deg, transparent 0%, rgba(255,255,255,0.18) 38%, rgba(16,42,67,0.08) 70%, transparent 100%);
+  animation: flag-highlight var(--flag-duration) ease-in-out infinite;
+}
+
+.flag-cloth img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.wind-flag.is-calm .flag-cloth,
+.wind-flag.is-calm .flag-cloth::after {
+  animation-play-state: paused;
+}
+
+@keyframes flag-flutter {
+  0%, 100% {
+    transform: translateY(0) rotateY(var(--flag-wave-negative)) skewY(-0.5deg);
+  }
+  25% {
+    transform: translateY(calc(var(--flag-lift) * -1)) rotateY(var(--flag-wave)) skewY(0.8deg);
+  }
+  50% {
+    transform: translateY(var(--flag-lift)) rotateY(var(--flag-wave-negative)) skewY(-0.9deg);
+  }
+  75% {
+    transform: translateY(calc(var(--flag-lift) * -0.5)) rotateY(var(--flag-wave)) skewY(0.5deg);
+  }
+}
+
+@keyframes flag-highlight {
+  0%, 100% { transform: translateX(-16%); opacity: 0.45; }
+  50% { transform: translateX(16%); opacity: 0.78; }
+}
+
 .rain-section,
 .forecast-section {
   margin-top: 18px;
@@ -700,6 +807,21 @@ dd {
     padding: 18px;
   }
 
+  .wind-flag {
+    flex-basis: 82px;
+    width: 82px;
+    height: 58px;
+  }
+
+  .flag-cloth {
+    width: 76px;
+    height: 51px;
+  }
+
+  .flag-pole {
+    height: 57px;
+  }
+
   .rain-section,
   .forecast-section {
     padding: 20px 16px;
@@ -743,5 +865,6 @@ dd {
   *::after {
     scroll-behavior: auto !important;
     transition: none !important;
+    animation: none !important;
   }
 }
