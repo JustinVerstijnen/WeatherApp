@@ -155,7 +155,7 @@
   function buildFiveMinuteRainPoints(series) {
     return (series.time || []).flatMap((time, index) => {
       const amountPerFiveMinutes = ((series.precipitation || [])[index] || 0) / 3;
-      return [-10, -5, 0].map((offset) => {
+      return [0, 5, 10].map((offset) => {
         const pointTime = addMinutes(time, offset);
         return {
           time: pointTime,
@@ -188,14 +188,24 @@
 
     const safeWind = Math.max(0, Number(windKmh) || 0);
     const normalized = Math.min(safeWind, 80) / 80;
-    const duration = 2.6 - normalized * 2.05;
-    const wave = 2 + normalized * 9;
-    const lift = 0.5 + normalized * 2.5;
+    const duration = 3.4 - normalized * 2.45;
+    const swayDuration = duration;
+    const rippleDuration = Math.max(0.75, duration * 0.72);
+    const wave = 2.2 + normalized * 10.5;
+    const lift = 0.6 + normalized * 3.3;
+    const tail = 1.5 + normalized * 7.5;
+    const depth = 7 + normalized * 16;
+    const fold = 0.14 + normalized * 0.18;
 
     flag.style.setProperty("--flag-duration", duration.toFixed(2) + "s");
+    flag.style.setProperty("--flag-sway-duration", swayDuration.toFixed(2) + "s");
+    flag.style.setProperty("--flag-ripple-duration", rippleDuration.toFixed(2) + "s");
     flag.style.setProperty("--flag-wave", wave.toFixed(1) + "deg");
     flag.style.setProperty("--flag-wave-negative", (-wave).toFixed(1) + "deg");
     flag.style.setProperty("--flag-lift", lift.toFixed(1) + "px");
+    flag.style.setProperty("--flag-tail", tail.toFixed(1) + "px");
+    flag.style.setProperty("--flag-depth", depth.toFixed(1) + "px");
+    flag.style.setProperty("--flag-fold-opacity", fold.toFixed(2));
     flag.classList.toggle("is-calm", safeWind < 1);
     flag.setAttribute(
       "aria-label",
@@ -210,7 +220,7 @@
 
     return points.filter((point) => {
       const pointMs = parseTime(point.time);
-      return pointMs > start && pointMs <= end;
+      return pointMs >= start && pointMs <= end;
     });
   }
 

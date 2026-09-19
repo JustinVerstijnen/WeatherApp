@@ -335,9 +335,14 @@ dt {
 
 .wind-flag {
   --flag-duration: 1.4s;
+  --flag-sway-duration: 1.4s;
+  --flag-ripple-duration: 1.0s;
   --flag-wave: 6deg;
   --flag-wave-negative: -6deg;
   --flag-lift: 1.5px;
+  --flag-tail: 4px;
+  --flag-depth: 12px;
+  --flag-fold-opacity: 0.22;
   position: relative;
   display: flex;
   flex: 0 0 92px;
@@ -345,12 +350,12 @@ dt {
   width: 92px;
   height: 64px;
   margin-left: auto;
-  perspective: 180px;
+  perspective: 220px;
 }
 
 .flag-pole {
   position: relative;
-  z-index: 2;
+  z-index: 3;
   width: 3px;
   height: 63px;
   flex: 0 0 3px;
@@ -378,52 +383,141 @@ dt {
   width: 86px;
   height: 57px;
   overflow: hidden;
-  border-radius: 1px 4px 4px 1px;
+  border-radius: 1px 4px 5px 1px;
   box-shadow: 0 7px 14px rgba(16, 42, 67, 0.16);
   transform-origin: left center;
   backface-visibility: visible;
-  animation: flag-flutter var(--flag-duration) ease-in-out infinite;
+  will-change: transform, clip-path;
+  animation: flag-sway var(--flag-sway-duration) cubic-bezier(0.55, 0.06, 0.43, 0.95) infinite;
+  clip-path: polygon(0 0, 18% 3%, 40% 0, 66% 6%, 100% 2%, 100% 96%, 82% 92%, 58% 100%, 34% 94%, 0 100%);
 }
 
+.flag-cloth::before,
 .flag-cloth::after {
   content: "";
   position: absolute;
   inset: 0;
   pointer-events: none;
-  background: linear-gradient(90deg, transparent 0%, rgba(255,255,255,0.18) 38%, rgba(16,42,67,0.08) 70%, transparent 100%);
-  animation: flag-highlight var(--flag-duration) ease-in-out infinite;
 }
 
-.flag-cloth img {
+.flag-cloth::before {
+  z-index: 2;
+  opacity: var(--flag-fold-opacity);
+  background:
+    linear-gradient(90deg,
+      rgba(255,255,255,0.04) 0%,
+      rgba(255,255,255,0.24) 15%,
+      rgba(16,42,67,0.05) 28%,
+      rgba(255,255,255,0.2) 46%,
+      rgba(16,42,67,0.1) 63%,
+      rgba(255,255,255,0.16) 82%,
+      rgba(16,42,67,0.14) 100%);
+  mix-blend-mode: soft-light;
+  animation: flag-folds var(--flag-ripple-duration) linear infinite;
+}
+
+.flag-cloth::after {
+  z-index: 3;
+  background: linear-gradient(90deg, transparent 0%, rgba(255,255,255,0.16) 28%, rgba(255,255,255,0.04) 48%, rgba(16,42,67,0.08) 74%, transparent 100%);
+  animation: flag-highlight calc(var(--flag-ripple-duration) * 1.12) ease-in-out infinite;
+}
+
+.flag-fabric {
+  position: relative;
   display: block;
   width: 100%;
   height: 100%;
+  transform-origin: left center;
+  will-change: transform;
+  animation: flag-ripple var(--flag-ripple-duration) cubic-bezier(0.42, 0.05, 0.58, 0.95) infinite;
+}
+
+.flag-fabric img {
+  display: block;
+  width: calc(100% + var(--flag-tail));
+  height: 100%;
   object-fit: cover;
+  transform: translateX(calc(var(--flag-tail) * -0.35));
+  filter: saturate(1.03);
 }
 
-.wind-flag.is-calm .flag-cloth,
-.wind-flag.is-calm .flag-cloth::after {
-  animation-play-state: paused;
+.wind-flag.is-calm {
+  --flag-wave: 2.4deg;
+  --flag-wave-negative: -2.4deg;
+  --flag-lift: 0.7px;
+  --flag-tail: 2px;
+  --flag-depth: 8px;
+  --flag-fold-opacity: 0.12;
 }
 
-@keyframes flag-flutter {
-  0%, 100% {
-    transform: translateY(0) rotateY(var(--flag-wave-negative)) skewY(-0.5deg);
+@keyframes flag-sway {
+  0% {
+    transform: translateY(0) rotateZ(-0.2deg) rotateY(calc(var(--flag-wave-negative) * 0.55)) skewY(-0.35deg);
+    clip-path: polygon(0 0, 18% 3%, 40% 0, 66% 6%, 100% 2%, 100% 96%, 82% 92%, 58% 100%, 34% 94%, 0 100%);
   }
-  25% {
-    transform: translateY(calc(var(--flag-lift) * -1)) rotateY(var(--flag-wave)) skewY(0.8deg);
+  12% {
+    transform: translateY(calc(var(--flag-lift) * -0.45)) rotateZ(0.12deg) rotateY(calc(var(--flag-wave) * 0.45)) skewY(0.28deg);
+    clip-path: polygon(0 0, 16% 1%, 37% 4%, 63% 0, 100% 5%, 100% 97%, 82% 96%, 56% 92%, 31% 99%, 0 100%);
+  }
+  27% {
+    transform: translateY(calc(var(--flag-lift) * -1.0)) rotateZ(0.35deg) rotateY(var(--flag-wave)) skewY(0.9deg);
+    clip-path: polygon(0 0, 20% 5%, 43% 1%, 70% 8%, 100% 3%, 100% 94%, 79% 90%, 54% 98%, 30% 92%, 0 100%);
+  }
+  44% {
+    transform: translateY(calc(var(--flag-lift) * 0.65)) rotateZ(-0.25deg) rotateY(calc(var(--flag-wave-negative) * 0.85)) skewY(-1deg);
+    clip-path: polygon(0 0, 17% 2%, 42% 7%, 69% 1%, 100% 6%, 100% 96%, 84% 98%, 60% 91%, 34% 97%, 0 100%);
+  }
+  61% {
+    transform: translateY(calc(var(--flag-lift) * -0.25)) rotateZ(0.18deg) rotateY(calc(var(--flag-wave) * 0.75)) skewY(0.58deg);
+    clip-path: polygon(0 0, 21% 6%, 45% 2%, 67% 7%, 100% 1%, 100% 95%, 80% 91%, 56% 99%, 33% 94%, 0 100%);
+  }
+  78% {
+    transform: translateY(calc(var(--flag-lift) * 0.9)) rotateZ(-0.18deg) rotateY(calc(var(--flag-wave-negative) * 0.92)) skewY(-0.82deg);
+    clip-path: polygon(0 0, 19% 1%, 40% 5%, 66% 0, 100% 5%, 100% 97%, 82% 95%, 59% 90%, 36% 98%, 0 100%);
+  }
+  100% {
+    transform: translateY(0) rotateZ(-0.2deg) rotateY(calc(var(--flag-wave-negative) * 0.55)) skewY(-0.35deg);
+    clip-path: polygon(0 0, 18% 3%, 40% 0, 66% 6%, 100% 2%, 100% 96%, 82% 92%, 58% 100%, 34% 94%, 0 100%);
+  }
+}
+
+@keyframes flag-ripple {
+  0% {
+    transform: perspective(160px) rotateY(calc(var(--flag-wave-negative) * 0.35)) translateX(0) scaleX(1);
+  }
+  20% {
+    transform: perspective(160px) rotateY(calc(var(--flag-wave) * 0.3)) translateX(calc(var(--flag-tail) * 0.14)) scaleX(0.99);
+  }
+  38% {
+    transform: perspective(160px) rotateY(calc(var(--flag-wave) * 0.55)) translateX(calc(var(--flag-tail) * 0.34)) scaleX(1.01);
+  }
+  53% {
+    transform: perspective(160px) rotateY(calc(var(--flag-wave-negative) * 0.42)) translateX(calc(var(--flag-tail) * -0.1)) scaleX(0.985);
+  }
+  71% {
+    transform: perspective(160px) rotateY(calc(var(--flag-wave) * 0.44)) translateX(calc(var(--flag-tail) * 0.22)) scaleX(1.005);
+  }
+  100% {
+    transform: perspective(160px) rotateY(calc(var(--flag-wave-negative) * 0.35)) translateX(0) scaleX(1);
+  }
+}
+
+@keyframes flag-folds {
+  0% {
+    transform: translateX(-7%) skewX(-2deg) scaleX(1);
   }
   50% {
-    transform: translateY(var(--flag-lift)) rotateY(var(--flag-wave-negative)) skewY(-0.9deg);
+    transform: translateX(8%) skewX(3deg) scaleX(1.02);
   }
-  75% {
-    transform: translateY(calc(var(--flag-lift) * -0.5)) rotateY(var(--flag-wave)) skewY(0.5deg);
+  100% {
+    transform: translateX(-7%) skewX(-2deg) scaleX(1);
   }
 }
 
 @keyframes flag-highlight {
-  0%, 100% { transform: translateX(-16%); opacity: 0.45; }
-  50% { transform: translateX(16%); opacity: 0.78; }
+  0%, 100% { transform: translateX(-18%) skewX(-4deg); opacity: 0.38; }
+  45% { transform: translateX(10%) skewX(2deg); opacity: 0.78; }
+  72% { transform: translateX(18%) skewX(4deg); opacity: 0.5; }
 }
 
 .rain-section,
