@@ -182,30 +182,124 @@
     target.innerHTML = weatherIconSvg(weatherIconName(code, isDay));
   }
 
+  const windFlagState = {
+    ready: false,
+    rafId: 0,
+    windKmh: 0,
+    canvas: null,
+    context: null,
+    cloth: null,
+    image: null,
+  };
+
+  function buildWindFlag() {
+    const canvas = element("flag-canvas");
+    const cloth = element("flag-cloth");
+    if (!canvas || !cloth) return;
+    if (windFlagState.canvas === canvas && windFlagState.image) return;
+
+    windFlagState.canvas = canvas;
+    windFlagState.context = canvas.getContext("2d");
+    windFlagState.cloth = cloth;
+
+    const image = new Image();
+    image.decoding = "async";
+    image.src = "assets/vlag-vollenhove.svg";
+    image.onload = () => {
+      windFlagState.image = image;
+      windFlagState.ready = true;
+      if (!windFlagState.rafId) {
+        windFlagState.rafId = window.requestAnimationFrame(animateWindFlag);
+      }
+    };
+    image.onerror = () => {
+      console.error("De vlag van Vollenhove kon niet worden geladen.");
+    };
+  }
+
+  function drawWindFlag(now) {
+    if (!windFlagState.ready || !windFlagState.canvas || !windFlagState.context || !windFlagState.image) return;
+
+    const ctx = windFlagState.context;
+    const canvas = windFlagState.canvas;
+    const image = windFlagState.image;
+    const w = canvas.width;
+    const h = canvas.height;
+    const safeWind = Math.max(0, Number(windFlagState.windKmh) || 0);
+    const normalized = Math.min(safeWind, 80) / 80;
+    const seconds = now / 1000;
+    const stripWidth = 2;
+    const speed = 0.9 + normalized * 2.0;
+    const amplitude = 0.8 + normalized * 7.8;
+
+    ctx.clearRect(0, 0, w, h);
+
+    for (let x = 0; x < w; x += stripWidth) {
+      const progress = x / Math.max(w - 1, 1);
+      const edgeFactor = Math.pow(progress, 1.1);
+      const phaseA = x * 0.11 - seconds * (3.5 + speed * 1.85);
+      const phaseB = x * 0.22 - seconds * (6.4 + speed * 2.35) + 0.8;
+      const phaseC = x * 0.06 - seconds * (1.6 + speed * 0.55) + 1.1;
+      const wave = Math.sin(phaseA) + Math.sin(phaseB) * 0.38 + Math.sin(phaseC) * 0.18;
+      const nextWave = Math.sin((x + stripWidth) * 0.11 - seconds * (3.5 + speed * 1.85)) +
+        Math.sin((x + stripWidth) * 0.22 - seconds * (6.4 + speed * 2.35) + 0.8) * 0.38 +
+        Math.sin((x + stripWidth) * 0.06 - seconds * (1.6 + speed * 0.55) + 1.1) * 0.18;
+      const offsetY = wave * amplitude * edgeFactor;
+      const stretch = 1 + Math.sin(phaseA + 0.9) * (0.012 + normalized * 0.03) * edgeFactor;
+      const destH = h * stretch;
+      const destY = (h - destH) / 2 + offsetY;
+      const srcX = (x / w) * image.width;
+      const srcW = Math.max(1, (stripWidth / w) * image.width + 0.9);
+      const shade = (nextWave - wave) * (0.07 + normalized * 0.06) * edgeFactor;
+
+      ctx.drawImage(image, srcX, 0, srcW, image.height, x, destY, stripWidth + 1.2, destH);
+
+      if (shade > 0.002) {
+        ctx.fillStyle = `rgba(255,255,255,${Math.min(0.18, shade).toFixed(3)})`;
+        ctx.fillRect(x, destY, stripWidth + 1.2, destH);
+      } else if (shade < -0.002) {
+        ctx.fillStyle = `rgba(0,0,0,${Math.min(0.16, Math.abs(shade)).toFixed(3)})`;
+        ctx.fillRect(x, destY, stripWidth + 1.2, destH);
+      }
+    }
+
+    const topGradient = ctx.createLinearGradient(0, 0, 0, h);
+    topGradient.addColorStop(0, "rgba(255,255,255,0.12)");
+    topGradient.addColorStop(0.22, "rgba(255,255,255,0.03)");
+    topGradient.addColorStop(0.72, "rgba(0,0,0,0.02)");
+    topGradient.addColorStop(1, "rgba(0,0,0,0.09)");
+    ctx.fillStyle = topGradient;
+    ctx.fillRect(0, 0, w, h);
+  }
+
+  function animateWindFlag(now) {
+    const cloth = windFlagState.cloth || element("flag-cloth");
+    const flag = element("wind-flag");
+    if (!cloth || !flag) {
+      windFlagState.rafId = window.requestAnimationFrame(animateWindFlag);
+      return;
+    }
+
+    const safeWind = Math.max(0, Number(windFlagState.windKmh) || 0);
+    const normalized = Math.min(safeWind, 80) / 80;
+    const seconds = now / 1000;
+    const swayY = Math.sin(seconds * (1.05 + normalized * 0.85)) * (0.2 + normalized * 1.5);
+    const swayRotY = Math.sin(seconds * (0.92 + normalized * 0.72)) * (0.8 + normalized * 2.3);
+    const swayRotZ = Math.sin(seconds * (0.74 + normalized * 0.48)) * (0.08 + normalized * 0.35);
+
+    cloth.style.transform = `translate3d(0, ${swayY.toFixed(2)}px, 0) rotateY(${swayRotY.toFixed(2)}deg) rotateZ(${swayRotZ.toFixed(2)}deg)`;
+    drawWindFlag(now);
+    windFlagState.rafId = window.requestAnimationFrame(animateWindFlag);
+  }
+
   function updateWindFlag(windKmh) {
     const flag = element("wind-flag");
     if (!flag) return;
 
-    const safeWind = Math.max(0, Number(windKmh) || 0);
-    const normalized = Math.min(safeWind, 80) / 80;
-    const duration = 3.1 - normalized * 1.8;
-    const swayDuration = 3.7 - normalized * 2.1;
-    const rippleDuration = Math.max(0.85, duration * 0.78);
-    const wave = 2.4 + normalized * 7.2;
-    const lift = 0.5 + normalized * 2.3;
-    const tail = 2 + normalized * 5.5;
-    const depth = 8 + normalized * 10;
-    const fold = 0.10 + normalized * 0.12;
+    buildWindFlag();
 
-    flag.style.setProperty("--flag-duration", duration.toFixed(2) + "s");
-    flag.style.setProperty("--flag-sway-duration", swayDuration.toFixed(2) + "s");
-    flag.style.setProperty("--flag-ripple-duration", rippleDuration.toFixed(2) + "s");
-    flag.style.setProperty("--flag-wave", wave.toFixed(1) + "deg");
-    flag.style.setProperty("--flag-wave-negative", (-wave).toFixed(1) + "deg");
-    flag.style.setProperty("--flag-lift", lift.toFixed(1) + "px");
-    flag.style.setProperty("--flag-tail", tail.toFixed(1) + "px");
-    flag.style.setProperty("--flag-depth", depth.toFixed(1) + "px");
-    flag.style.setProperty("--flag-fold-opacity", fold.toFixed(2));
+    const safeWind = Math.max(0, Number(windKmh) || 0);
+    windFlagState.windKmh = safeWind;
     flag.classList.toggle("is-calm", safeWind < 1);
     flag.setAttribute(
       "aria-label",
@@ -393,6 +487,7 @@
     }
   }
 
+  buildWindFlag();
   loadWeather();
   window.setInterval(loadWeather, 10 * 60 * 1000);
 })();

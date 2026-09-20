@@ -333,16 +333,21 @@ dt {
   line-height: 1.35;
 }
 
+.wind-card {
+  position: relative;
+}
+
+.wind-card-copy {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.wind-card-copy #wind-speed {
+  display: block;
+  line-height: 1.35;
+}
+
 .wind-flag {
-  --flag-duration: 1.4s;
-  --flag-sway-duration: 1.8s;
-  --flag-ripple-duration: 1.05s;
-  --flag-wave: 6deg;
-  --flag-wave-negative: -6deg;
-  --flag-lift: 1.5px;
-  --flag-tail: 6px;
-  --flag-depth: 12px;
-  --flag-fold-opacity: 0.18;
   position: relative;
   display: flex;
   flex: 0 0 92px;
@@ -350,7 +355,7 @@ dt {
   width: 92px;
   height: 64px;
   margin-left: auto;
-  perspective: 200px;
+  perspective: 220px;
 }
 
 .flag-pole {
@@ -379,137 +384,34 @@ dt {
 
 .flag-cloth {
   position: relative;
-  display: block !important;
+  display: block;
   width: 86px;
   height: 57px;
   overflow: hidden;
   border-radius: 1px 4px 4px 1px;
-  box-shadow: 0 7px 14px rgba(16, 42, 67, 0.16);
   transform-origin: left center;
   backface-visibility: visible;
-  will-change: transform;
-  animation: flag-sway var(--flag-sway-duration) ease-in-out infinite;
+  filter: drop-shadow(0 7px 14px rgba(16, 42, 67, 0.18));
 }
 
-.flag-fabric {
-  position: relative;
-  display: block;
-  width: 100%;
-  height: 100%;
-  overflow: hidden;
-  transform-origin: left center;
-  will-change: transform, clip-path;
-  animation: flag-wave var(--flag-ripple-duration) cubic-bezier(0.45, 0.06, 0.55, 0.94) infinite;
-  clip-path: polygon(0 1%, 14% 0%, 30% 2.5%, 46% 1%, 62% 4%, 80% 2%, 100% 4%, 100% 97%, 82% 95%, 64% 98%, 46% 96%, 28% 99%, 12% 97%, 0 98%);
-}
-
-.flag-fabric::before,
-.flag-fabric::after {
+.flag-cloth::before {
   content: "";
   position: absolute;
   inset: 0;
   pointer-events: none;
-}
-
-.flag-fabric::before {
+  background: linear-gradient(90deg, rgba(255,255,255,0.16), rgba(255,255,255,0.03) 18%, transparent 34%);
+  mix-blend-mode: screen;
   z-index: 2;
-  opacity: var(--flag-fold-opacity);
-  background:
-    linear-gradient(90deg,
-      rgba(255,255,255,0.18) 0%,
-      rgba(255,255,255,0.04) 15%,
-      rgba(16,42,67,0.08) 30%,
-      rgba(255,255,255,0.14) 46%,
-      rgba(16,42,67,0.08) 63%,
-      rgba(255,255,255,0.12) 80%,
-      rgba(16,42,67,0.10) 100%);
-  mix-blend-mode: soft-light;
-  animation: flag-folds calc(var(--flag-ripple-duration) * 1.1) linear infinite;
 }
 
-.flag-fabric::after {
-  z-index: 3;
-  background: linear-gradient(90deg, rgba(255,255,255,0.12) 0%, transparent 18%, rgba(255,255,255,0.08) 38%, transparent 58%, rgba(16,42,67,0.08) 78%, transparent 100%);
-  opacity: 0.65;
-  animation: flag-highlight calc(var(--flag-ripple-duration) * 1.2) ease-in-out infinite;
-}
-
-.flag-fabric img {
+#flag-canvas {
   display: block;
-  width: calc(100% + var(--flag-tail));
+  width: 100%;
   height: 100%;
-  object-fit: cover;
-  transform: translateX(calc(var(--flag-tail) * -0.22));
 }
 
-.wind-flag.is-calm {
-  --flag-wave: 2.6deg;
-  --flag-wave-negative: -2.6deg;
-  --flag-lift: 0.7px;
-  --flag-tail: 2px;
-  --flag-fold-opacity: 0.1;
-}
-
-@keyframes flag-sway {
-  0%,
-  100% {
-    transform: translateY(0) rotateY(calc(var(--flag-wave-negative) * 0.3)) skewY(-0.25deg);
-  }
-  25% {
-    transform: translateY(calc(var(--flag-lift) * -0.7)) rotateY(calc(var(--flag-wave) * 0.34)) skewY(0.25deg);
-  }
-  50% {
-    transform: translateY(calc(var(--flag-lift) * 0.9)) rotateY(calc(var(--flag-wave-negative) * 0.42)) skewY(-0.32deg);
-  }
-  75% {
-    transform: translateY(calc(var(--flag-lift) * -0.35)) rotateY(calc(var(--flag-wave) * 0.26)) skewY(0.2deg);
-  }
-}
-
-@keyframes flag-wave {
-  0%,
-  100% {
-    transform: perspective(180px) rotateY(calc(var(--flag-wave-negative) * 0.34)) translateX(0) scaleX(1);
-    clip-path: polygon(0 1%, 14% 0%, 30% 2.5%, 46% 1%, 62% 4%, 80% 2%, 100% 4%, 100% 97%, 82% 95%, 64% 98%, 46% 96%, 28% 99%, 12% 97%, 0 98%);
-  }
-  18% {
-    transform: perspective(180px) rotateY(calc(var(--flag-wave) * 0.22)) translateX(calc(var(--flag-tail) * 0.12)) scaleX(1.005);
-    clip-path: polygon(0 0%, 16% 2%, 32% 0%, 48% 3%, 64% 1%, 82% 4%, 100% 2%, 100% 98%, 82% 96%, 64% 99%, 48% 95%, 30% 98%, 14% 96%, 0 99%);
-  }
-  36% {
-    transform: perspective(180px) rotateY(calc(var(--flag-wave) * 0.46)) translateX(calc(var(--flag-tail) * 0.34)) scaleX(1.01);
-    clip-path: polygon(0 2%, 14% 0%, 30% 4%, 46% 1%, 64% 5%, 82% 2%, 100% 5%, 100% 96%, 84% 98%, 66% 94%, 48% 99%, 30% 95%, 14% 100%, 0 97%);
-  }
-  54% {
-    transform: perspective(180px) rotateY(calc(var(--flag-wave-negative) * 0.18)) translateX(calc(var(--flag-tail) * 0.08)) scaleX(0.996);
-    clip-path: polygon(0 0%, 16% 3%, 32% 1%, 50% 4%, 66% 2%, 84% 5%, 100% 3%, 100% 97%, 84% 95%, 66% 98%, 50% 94%, 32% 97%, 16% 95%, 0 98%);
-  }
-  72% {
-    transform: perspective(180px) rotateY(calc(var(--flag-wave) * 0.3)) translateX(calc(var(--flag-tail) * 0.2)) scaleX(1.008);
-    clip-path: polygon(0 1%, 14% 0%, 30% 3.5%, 46% 0%, 64% 4%, 82% 1%, 100% 4%, 100% 98%, 84% 94%, 66% 99%, 48% 96%, 30% 100%, 14% 97%, 0 99%);
-  }
-}
-
-@keyframes flag-folds {
-  0%,
-  100% {
-    transform: translateX(-6%) scaleX(1);
-  }
-  50% {
-    transform: translateX(6%) scaleX(1.02);
-  }
-}
-
-@keyframes flag-highlight {
-  0%,
-  100% {
-    transform: translateX(-12%);
-    opacity: 0.34;
-  }
-  50% {
-    transform: translateX(12%);
-    opacity: 0.66;
-  }
+.wind-flag.is-calm .flag-cloth {
+  filter: drop-shadow(0 5px 10px rgba(16, 42, 67, 0.14));
 }
 
 .rain-section,
