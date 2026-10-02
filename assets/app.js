@@ -50,7 +50,7 @@
       past_hours: "48",
       forecast_days: "4",
       current:
-        "temperature_2m,dew_point_2m,precipitation,weather_code,is_day,pressure_msl,wind_speed_10m,wind_direction_10m",
+        "temperature_2m,dew_point_2m,relative_humidity_2m,precipitation,weather_code,is_day,pressure_msl,wind_speed_10m,wind_direction_10m",
       minutely_15: "precipitation",
       hourly:
         "temperature_2m,dew_point_2m,precipitation,pressure_msl,wind_speed_10m,wind_direction_10m,weather_code",
@@ -254,22 +254,11 @@
 
       ctx.drawImage(image, srcX, 0, srcW, image.height, x, destY, stripWidth + 1.2, destH);
 
-      if (shade > 0.002) {
-        ctx.fillStyle = `rgba(255,255,255,${Math.min(0.18, shade).toFixed(3)})`;
-        ctx.fillRect(x, destY, stripWidth + 1.2, destH);
-      } else if (shade < -0.002) {
-        ctx.fillStyle = `rgba(0,0,0,${Math.min(0.16, Math.abs(shade)).toFixed(3)})`;
+      if (shade < -0.002) {
+        ctx.fillStyle = `rgba(0,0,0,${Math.min(0.11, Math.abs(shade)).toFixed(3)})`;
         ctx.fillRect(x, destY, stripWidth + 1.2, destH);
       }
     }
-
-    const topGradient = ctx.createLinearGradient(0, 0, 0, h);
-    topGradient.addColorStop(0, "rgba(255,255,255,0.12)");
-    topGradient.addColorStop(0.22, "rgba(255,255,255,0.03)");
-    topGradient.addColorStop(0.72, "rgba(0,0,0,0.02)");
-    topGradient.addColorStop(1, "rgba(0,0,0,0.09)");
-    ctx.fillStyle = topGradient;
-    ctx.fillRect(0, 0, w, h);
   }
 
   function animateWindFlag(now) {
@@ -462,8 +451,15 @@
     element("min-max").innerHTML =
       formatNumber(data.daily.temperature_2m_min[todayIndex], 1) + "&deg;C - " + formatNumber(data.daily.temperature_2m_max[todayIndex], 1) + "&deg;C";
     element("dew-point").innerHTML = "Dauwpunt " + formatNumber(current.dew_point_2m, 1) + "&deg;C";
+    element("humidity").textContent = "Relatieve luchtvochtigheid " + formatNumber(current.relative_humidity_2m, 0) + "%";
     element("pressure").textContent = formatNumber(current.pressure_msl, 0) + " hPa";
     element("wind-direction").innerHTML = windCompass(current.wind_direction_10m) + " " + windDegrees + "&deg;";
+    const windArrow = element("wind-direction-arrow");
+    if (windArrow) {
+      // Open-Meteo rapporteert de meteorologische windrichting: de richting waar de wind vandaan komt.
+      // De pijl wijst daarom naar die bronrichting (0° = noord/omhoog, 90° = oost/rechts).
+      windArrow.style.transform = "rotate(" + Number(current.wind_direction_10m || 0) + "deg)";
+    }
     element("wind-speed").textContent =
       formatNumber(knotsFromKmh(windKmh), 1) + " kts - " + beaufortFromKmh(windKmh) + " bft - " + formatNumber(windKmh, 1) + " km/u";
     updateWindFlag(windKmh);

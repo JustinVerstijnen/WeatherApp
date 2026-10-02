@@ -55,6 +55,7 @@
             <p>Temperatuur</p>
             <strong id="min-max">--&deg;C - --&deg;C</strong>
             <span id="dew-point">Dauwpunt --&deg;C</span>
+            <span id="humidity">Relatieve luchtvochtigheid --%</span>
           </div>
         </article>
 
@@ -75,11 +76,15 @@
         </article>
 
         <article class="metric-card wind-card">
-          <span class="metric-icon" aria-hidden="true">
-            <svg viewBox="0 0 24 24">
+          <span class="metric-icon wind-direction-icon" aria-hidden="true">
+            <svg class="wind-glyph" viewBox="0 0 24 24">
               <path d="M4 8h9.5a2.5 2.5 0 1 0-2.4-3.2"/>
               <path d="M4 12h13.5a2.5 2.5 0 1 1-2.4 3.2"/>
               <path d="M4 16h5"/>
+            </svg>
+            <svg class="wind-direction-arrow" id="wind-direction-arrow" viewBox="0 0 24 24">
+              <path d="M12 19V5"/>
+              <path d="m7.5 9.5 4.5-4.5 4.5 4.5"/>
             </svg>
           </span>
           <div class="wind-card-copy">

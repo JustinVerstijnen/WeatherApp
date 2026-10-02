@@ -296,6 +296,11 @@ dt {
   font-size: 0.92rem;
 }
 
+#humidity {
+  display: block;
+  margin-top: 2px;
+}
+
 .metric-icon {
   display: grid;
   flex: 0 0 auto;
@@ -317,6 +322,30 @@ dt {
 .metric-icon .icon-fill {
   fill: currentColor;
   stroke: none;
+}
+
+.wind-direction-icon {
+  position: relative;
+  overflow: hidden;
+}
+
+.wind-direction-icon .wind-glyph {
+  position: absolute;
+  width: 29px;
+  height: 29px;
+  opacity: 0.2;
+  transform: translate(-4px, 4px);
+}
+
+.wind-direction-icon .wind-direction-arrow {
+  position: relative;
+  z-index: 1;
+  width: 28px;
+  height: 28px;
+  color: var(--blue-deep);
+  transform: rotate(0deg);
+  transform-origin: 50% 50%;
+  transition: transform 500ms ease;
 }
 
 .wind-card {
@@ -390,18 +419,7 @@ dt {
   overflow: hidden;
   border-radius: 1px 4px 4px 1px;
   transform-origin: left center;
-  backface-visibility: visible;
-  filter: drop-shadow(0 7px 14px rgba(16, 42, 67, 0.18));
-}
-
-.flag-cloth::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  background: linear-gradient(90deg, rgba(255,255,255,0.16), rgba(255,255,255,0.03) 18%, transparent 34%);
-  mix-blend-mode: screen;
-  z-index: 2;
+  backface-visibility: hidden;
 }
 
 #flag-canvas {
@@ -411,7 +429,7 @@ dt {
 }
 
 .wind-flag.is-calm .flag-cloth {
-  filter: drop-shadow(0 5px 10px rgba(16, 42, 67, 0.14));
+  transform-style: preserve-3d;
 }
 
 .rain-section,
